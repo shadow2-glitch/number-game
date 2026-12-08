@@ -231,7 +231,7 @@ The repository includes a Dockerfile, Apache vhost/entrypoint, `render.yaml`, an
 2. In Render, create a new Blueprint from the repository and use `render.yaml`. The Blueprint defines one Docker web service and one PostgreSQL 17 database.
 3. When prompted, set `APP_URL` and `APP_KEY` only in the Render dashboard.
 4. Review the service plan/region in Render before confirming creation.
-5. The Docker entrypoint runs `php artisan migrate --force` (with retries) and `php artisan config:cache` before starting Apache. You can also run the same migration command from the Render Shell.
+5. The Docker entrypoint runs `php artisan migrate --force` (with retries) and `php artisan config:cache` before starting Apache. If `APP_KEY` is missing/invalid, the entrypoint generates a temporary runtime key so the site can boot; still set a persistent `APP_KEY` in the Render dashboard for stable cookies/sessions. You can also run the same migration command from the Render Shell.
 6. Check `/up`, then test a full two-browser game flow.
 
 `autoDeployTrigger` is set to `off` in `render.yaml`, so review the first deployment manually and enable automatic deploys only when ready.

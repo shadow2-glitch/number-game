@@ -8,6 +8,12 @@ sed -i "s/<VirtualHost \*:80>/<VirtualHost *:${PORT}>/" /etc/apache2/sites-avail
 
 cd /var/www/html
 
+if [ -z "${APP_KEY:-}" ] || [ "${#APP_KEY}" -ne 51 ]; then
+    echo "APP_KEY is missing or invalid; generating a temporary runtime APP_KEY for this container." >&2
+    APP_KEY=$(php artisan key:generate --show)
+    export APP_KEY
+fi
+
 attempt=1
 until php artisan migrate --force; do
     if [ "$attempt" -ge 15 ]; then
