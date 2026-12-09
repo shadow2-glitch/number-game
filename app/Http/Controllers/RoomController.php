@@ -139,6 +139,15 @@ final class RoomController extends Controller
         }
     }
 
+    public function reset(Request $request, string $code): JsonResponse
+    {
+        try {
+            return response()->json($this->rooms->resetRoom($code, $this->token($request)));
+        } catch (RoomException $exception) {
+            return $this->error($exception->status, $exception->errorCode, $exception->getMessage());
+        }
+    }
+
     public function history(Request $request, string $code): JsonResponse
     {
         try {

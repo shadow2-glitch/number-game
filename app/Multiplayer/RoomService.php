@@ -614,6 +614,49 @@ final class RoomService
     /**
      * @return array<string, mixed>
      */
+    public function resetRoom(string $code, string $token): array
+    {
+        $room = $this->findRoom($code);
+        $this->syncRoom($room);
+        $this->assertActive($room);
+        $this->assertHost($room, $token);
+        $this->assertStatus($room, [Room::STATUS_FINISHED]);
+
+        return DB::transaction(function () use ($code, $token): array {
+            $locked = Room::where('code', $code)->lockForUpdate()->firstOrFail();
+            $this->assertHost($locked, $token);
+            $this->assertStatus($locked, [Room::STATUS_FINISHED]);
+
+            $locked->players()->update([
+                'score' => 0,
+                'private_numbers' => null,
+                'submission' => null,
+                'ready_for_next' => false,
+            ]);
+
+            $locked->update([
+                'status' => Room::STATUS_WAITING,
+                'round_number' => 0,
+                'round_kind' => 'regular',
+                'tiebreak_attempt' => 0,
+                'tiebreak_player_ids' => null,
+                'target' => null,
+                'started_at' => null,
+                'ends_at' => null,
+                'winner_player_id' => null,
+                'winner_name' => null,
+                'winner_reason' => null,
+                'autoplay_next' => false,
+                'expires_at' => now()->addHours(self::ROOM_LIFETIME_HOURS),
+            ]);
+
+            return ['status' => Room::STATUS_WAITING];
+        });
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
     public function history(string $code, string $token): array
     {
         $room = $this->findRoom($code);

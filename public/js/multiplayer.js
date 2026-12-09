@@ -243,6 +243,7 @@
     var popupCloseButton = document.getElementById('popup-close-button');
     var popupReadyStatus = document.getElementById('popup-ready-status');
     var latestYou = null;
+    var latestStatus = '';
     var popupShownKey = '';
     var scoreboardBox = document.getElementById('scoreboard');
     var scoreboardList = document.getElementById('scoreboard-list');
@@ -489,6 +490,8 @@
             + (state.winner ? ' · Winner: ' + state.winner.name : '');
 
         popupResults.textContent = '';
+        var totals = {};
+        state.players.forEach(function (player) { totals[player.id] = player.score || 0; });
         (round.results || []).forEach(function (entry) {
             var row = document.createElement('div');
             row.className = 'round-popup__row' + (entry.best ? ' round-popup__row--best' : '');
@@ -509,6 +512,7 @@
                 : 'No answer submitted.')
                 + (entry.numbers && entry.numbers.length ? ' · Numbers: ' + entry.numbers.join(', ') : '');
             if (entry.best) { meta.textContent += ' · best answer'; }
+            if (totals[entry.playerId] !== undefined) { meta.textContent += ' · Total ' + totals[entry.playerId] + ' pts'; }
 
             row.appendChild(head);
             row.appendChild(meta);
@@ -603,6 +607,7 @@
 
         var you = state.you;
         latestYou = you;
+        latestStatus = state.status;
         var inGame = state.status === 'playing' || state.status === 'finished';
 
         if (inGame && you) {
@@ -793,6 +798,25 @@
 
     if (popupCloseButton) {
         popupCloseButton.addEventListener('click', function () {
+            if (latestStatus === 'finished' && latestYou && latestYou.host) {
+                popupCloseButton.disabled = true;
+                api('/rooms/' + encodeURIComponent(code) + '/reset', {
+                    method: 'POST',
+                    headers: { 'X-Player-Token': token },
+                    body: '{}',
+                }).then(function () {
+                    if (roundPopup) { roundPopup.hidden = true; }
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                    schedule(0);
+                    poll();
+                }).catch(function (error) {
+                    notice(errorBox, error.message, 'error');
+                }).finally(function () {
+                    popupCloseButton.disabled = false;
+                });
+                return;
+            }
+
             if (roundPopup) { roundPopup.hidden = true; }
             window.scrollTo({ top: 0, behavior: 'smooth' });
         });

@@ -271,7 +271,7 @@
         humanRow.appendChild(humanMeta);
         popupResults.appendChild(humanRow);
 
-        (game.result.opponents || game.opponents || []).forEach(function (opponent) {
+        (game.result.opponents || game.opponents || []).forEach(function (opponent, opponentIndex) {
             var row = document.createElement('div');
             row.className = 'round-popup__row' + (opponent.points > 0 ? ' round-popup__row--best' : '');
 
@@ -287,7 +287,8 @@
             var meta = document.createElement('div');
             meta.className = 'round-popup__meta';
             meta.textContent = 'Answer: ' + opponent.value
-                + (opponent.numbers && opponent.numbers.length ? ' · Numbers: ' + opponent.numbers.join(', ') : '');
+                + (opponent.numbers && opponent.numbers.length ? ' · Numbers: ' + opponent.numbers.join(', ') : '')
+                + (match.opponents && match.opponents[opponentIndex] ? ' · Match score: ' + match.opponents[opponentIndex].score + ' pts' : '');
 
             row.appendChild(head);
             row.appendChild(meta);

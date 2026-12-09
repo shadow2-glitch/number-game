@@ -188,6 +188,40 @@ final class FinalImprovementsTest extends TestCase
         $this->assertSame(2, $history['rounds'][0]['results'][0]['points']);
     }
 
+    public function test_host_can_return_a_finished_room_to_the_lobby_for_a_new_match(): void
+    {
+        $room = $this->room();
+        $sam = $this->join($room, 'Sam');
+        $this->start($room);
+
+        $this->postJson('/api/rooms/'.$room['code'].'/end', [], [
+            'X-Player-Token' => $sam['token'],
+        ])->assertStatus(403);
+
+        $this->postJson('/api/rooms/'.$room['code'].'/end', [], [
+            'X-Player-Token' => $room['token'],
+        ])->assertOk()->assertJsonPath('status', 'finished');
+
+        $state = $this->getJson('/api/rooms/'.$room['code'].'/state', [
+            'X-Player-Token' => $room['token'],
+        ])->assertOk()->json();
+        $this->assertSame('finished', $state['status']);
+
+        $this->postJson('/api/rooms/'.$room['code'].'/reset', [], [
+            'X-Player-Token' => $room['token'],
+        ])->assertOk()->assertJsonPath('status', 'waiting');
+
+        $lobby = $this->getJson('/api/rooms/'.$room['code'].'/state', [
+            'X-Player-Token' => $room['token'],
+        ])->assertOk()->json();
+
+        $this->assertSame('waiting', $lobby['status']);
+        $this->assertSame(0, $lobby['roundNumber']);
+        $this->assertNull($lobby['winner']);
+        $this->assertSame(0, $lobby['players'][0]['score']);
+        $this->assertSame($room['code'], $lobby['code']);
+    }
+
     public function test_disconnected_player_can_reconnect_with_the_same_private_numbers_and_cannot_resubmit(): void
     {
         $room = $this->room();

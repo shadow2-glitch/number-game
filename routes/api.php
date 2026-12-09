@@ -33,6 +33,7 @@ Route::post('/rooms/{code}/leave', [RoomController::class, 'leave'])->middleware
 Route::post('/rooms/{code}/settings', [RoomController::class, 'updateSettings'])->middleware('throttle:30,1');
 Route::post('/rooms/{code}/cancel', [RoomController::class, 'cancel'])->middleware('throttle:30,1');
 Route::post('/rooms/{code}/end', [RoomController::class, 'end'])->middleware('throttle:30,1');
+Route::post('/rooms/{code}/reset', [RoomController::class, 'reset'])->middleware('throttle:30,1');
 Route::get('/rooms/{code}/history', [RoomController::class, 'history']);
 Route::post('/rooms/{code}/ready', [RoomController::class, 'ready'])->middleware('throttle:60,1');
 Route::post('/rooms/{code}/mic', [RoomController::class, 'mic'])->middleware('throttle:60,1');
